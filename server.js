@@ -54,5 +54,5 @@ if(process.env.NODE_ENV === "production"){
 }
 
 app.listen(port,()=>{
-    console.log("listening to port 5000")
+    console.log(`Listening on port ${port}`)
 })

@@ -1,83 +1,62 @@
-import _ from "lodash" // convention to import lodash
-import React,{Component} from "react"
-import {reduxForm, Field} from "redux-form"
+import React from "react"
+import { reduxForm, Field } from "redux-form"
+import { Link } from "react-router-dom"
+import { connect } from "react-redux"
 import SurveyField from "./SurveyField"
-import {Link} from "react-router-dom"
-import {connect} from "react-redux"
-import validateEmails from "../../utils/validateEmails"
+import EmailPreview from "./EmailPreview"
+import Payment from "../Payment"
+import Icon from "../Icon"
+import validateEmails, { splitEmails } from "../../utils/validateEmails"
 import formFields from "./formFields"
 
-//above array is to Help reduced the amount of
-//manual field created since they're almost similar
+function SurveyForm({ handleSubmit, onSurveySubmit, auth, values }) {
+    const noCredits = auth && auth.credits < 1
+    const count = splitEmails(values && values.recipients).length
 
+    return (
+        <div className="compose">
+            <form className="card form-card" onSubmit={handleSubmit(onSurveySubmit)} noValidate>
+                {formFields.map(f => (
+                    <Field key={f.name} component={SurveyField} {...f} />
+                ))}
+                {count > 0 && <p className="count-pill"><Icon name="users" size={16} /> {count} {count === 1 ? "recipient" : "recipients"}</p>}
 
-class SurveyForm extends Component{
-   
-    renderFields(){
-        
-            return _.map(formFields, ({label,name})=>{
-                return <Field key={name} component={SurveyField} type="text" label={label} name={name} />
-            })
+                {noCredits && (
+                    <div className="banner banner-inline">
+                        <Icon name="bolt" size={20} />
+                        <div><strong>You need 1 credit to send.</strong> Test card: 4242 4242 4242 4242, any future date, any CVC.</div>
+                        <Payment className="btn btn-dark btn-sm" label="Add credits" />
+                    </div>
+                )}
 
-        
-    }
-
-    render(){
-        return(
-            <div>
-                <form //props.handleSubmit is provided to us authomatically by the redux-forms below in the export default
-                    onSubmit={this.props.auth?this.props.auth.credits>=1?this.props.handleSubmit(this.props.onSurveySubmit):()=>{alert("You must add credits, the app is in test mode so credit card number is 42424242....... , expiring date is any future date and cvc is any random number, enjoy")}:null}>
-                    {this.renderFields()}
-
-                    <Link to="/surveys" className="red btn-flat white-text">
-                        Cancel
-                    </Link>
-
-                    <button type="submit" className="teal btn-flat right white-text">Next
-                    <i className="material-icons right">done</i>
+                <div className="form-actions">
+                    <Link to="/surveys" className="btn btn-ghost">Cancel</Link>
+                    <button type="submit" className="btn btn-primary" disabled={noCredits}>
+                        Review <Icon name="arrow" size={18} />
                     </button>
-               </form>
-            </div>
-        )
-    }
+                </div>
+            </form>
+            <EmailPreview values={values} />
+        </div>
+    )
 }
 
-function validate(values){
-    //values parameter above is given to us by
-    //redux-form it's basically all the collective values of our
-    // form
-
-    const errors ={}
-    
+function validate(values) {
+    const errors = {}
     errors.recipients = validateEmails(values.recipients || "")
-
-
-    _.each(formFields,({name,noValueError})=>{
-        if(!values[name]){
-            errors[name]= noValueError
-        }
+    formFields.forEach(({ name, noValueError }) => {
+        if (!values[name] || !String(values[name]).trim()) errors[name] = noValueError
     })
-
-    // if(!values.title){
-    //     errors.title ="You must provide a Title"
-    // }
-    // if(!values.subject){
-    //     errors.subject ="You must provide a Subject"
-    // }
-    // if(!values.body){
-    //     errors.body ="You must provide an Email body"
-    // }
-
-    return errors;
+    return errors
 }
 
-
-function mapStateToProps({auth}){
-    return {auth}
-}
+const mapStateToProps = ({ auth, form }) => ({
+    auth,
+    values: form.surveyForm ? form.surveyForm.values : {}
+})
 
 export default reduxForm({
-    validate, //created by redux-forms
-    form:"surveyForm",
-    destroyOnUnmount:false
+    validate,
+    form: "surveyForm",
+    destroyOnUnmount: false
 })(connect(mapStateToProps)(SurveyForm))

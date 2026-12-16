@@ -1,23 +1,22 @@
-import React, {Component} from 'react'
+import React from "react"
 import StripeCheckout from "react-stripe-checkout"
-import {connect} from "react-redux"
+import { connect } from "react-redux"
 import * as actions from "../actions"
 
-class Payment extends Component{
-    render(){
-      
-        return(
-            <StripeCheckout
-            name="Email-List"
-            description="$5 for 5 email credits"
+// Stripe Checkout: $5 buys 5 survey credits
+function Payment({ handleToken, className = "btn btn-primary", label = "Add credits" }) {
+    return (
+        <StripeCheckout
+            name="Emaily"
+            description="5 survey credits"
             amount={500}
-            token={token=>this.props.handleToken(token)}
+            panelLabel="Pay"
+            token={token => handleToken(token)}
             stripeKey={process.env.REACT_APP_STRIPE_KEY}
-            >
-            <button className="pay-btn">Add Credits</button>
-            </StripeCheckout>
-        )
-    }
+        >
+            <button type="button" className={className}>{label}</button>
+        </StripeCheckout>
+    )
 }
 
 export default connect(null, actions)(Payment)

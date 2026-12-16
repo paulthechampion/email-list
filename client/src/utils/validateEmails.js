@@ -1,13 +1,15 @@
-const re = /^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/
+const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/
 
-export default (emails) => {
-   const invalidEmails = emails.split(",")
-   .map(email =>email.trim())
-   .filter(email => re.test(email) === false)
+export const splitEmails = (emails = "") => String(emails || "")
+    .split(",")
+    .map(email => email.trim())
+    .filter(Boolean)
 
-   if(invalidEmails.length){
-       return `These emails are invalid: ${invalidEmails}`
-   }
+export default function validateEmails(emails) {
+    const invalidEmails = splitEmails(emails).filter(email => !re.test(email))
 
-   return
+    if (invalidEmails.length) {
+        return `Check ${invalidEmails.length === 1 ? "this address" : "these addresses"}: ${invalidEmails.join(", ")}`
+    }
+    return undefined
 }
